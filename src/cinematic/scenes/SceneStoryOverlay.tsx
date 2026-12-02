@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, Heart, Mail, PartyPopper, Sparkles, X } from 'lucide-react';
+import { Heart, Mail, PartyPopper, Sparkles, X } from 'lucide-react';
 import { CinematicSceneConfig, SceneStagePhase } from '../types';
-import { POETRY_VERSES } from '../../data/poetry';
 import { calculateTimeUntilBirthday, formatTimeDigit } from '../../utils/countdown';
-import { playSparkleSound } from '../../utils/soundEffects';
 
 interface SceneStoryOverlayProps {
   scene: CinematicSceneConfig;
@@ -27,12 +25,7 @@ export const SceneStoryOverlay: React.FC<SceneStoryOverlayProps> = ({
   isFinaleSurpriseRevealed,
   onRevealFinaleSurprise,
 }) => {
-  const [activePoetryIdx, setActivePoetryIdx] = useState(0);
   const [countdown, setCountdown] = useState(() => calculateTimeUntilBirthday());
-
-  useEffect(() => {
-    setActivePoetryIdx(0);
-  }, [scene.id]);
 
   useEffect(() => {
     if (scene.id !== 'grand-birthday-finale') return;
@@ -97,61 +90,9 @@ export const SceneStoryOverlay: React.FC<SceneStoryOverlayProps> = ({
         </motion.div>
       )}
 
-      {/* SCENE 03 renders the Shayari centered directly inside the 3D Eye iris orb */}
+      {/* SCENE 03 renders Shayari inside the 3D Eye iris orb */}
 
-      {/* SCENE 05: POETRY & EMOTIONS */}
-      {scene.id === 'poetry-and-emotions' && (
-        <motion.div
-          key="overlay-05"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="pointer-events-auto max-w-lg w-full flex flex-col items-center gap-2.5"
-        >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={POETRY_VERSES[activePoetryIdx].id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              className="w-full bg-[#190C20]/75 backdrop-blur-xl rounded-2xl p-4 sm:p-5 border border-[#E7BD83]/35 text-center shadow-2xl text-[#F9E8EF]"
-            >
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.2em] text-[#E7BD83] mb-1.5">
-                <BookOpen className="w-3 h-3" />
-                <span>{POETRY_VERSES[activePoetryIdx].theme}</span>
-              </div>
-              <div className="space-y-1 font-serif text-sm sm:text-base">
-                <p className="text-[#F9E8EF]">"{POETRY_VERSES[activePoetryIdx].hindi[0]}"</p>
-                <p className="italic text-[#F27BA5] font-semibold">
-                  "{POETRY_VERSES[activePoetryIdx].hindi[1]}"
-                </p>
-              </div>
-              <p className="text-[11px] font-serif italic text-[#E7BD83]/85 mt-1.5">
-                {POETRY_VERSES[activePoetryIdx].englishEmotion}
-              </p>
-            </motion.div>
-          </AnimatePresence>
-
-          <div className="flex items-center gap-1.5">
-            {POETRY_VERSES.map((verse, idx) => (
-              <button
-                key={verse.id}
-                onClick={() => {
-                  setActivePoetryIdx(idx);
-                  playSparkleSound();
-                }}
-                className={`px-3.5 py-1 rounded-full text-xs font-serif font-semibold border transition-all ${
-                  activePoetryIdx === idx
-                    ? 'bg-gradient-to-r from-[#48172F] to-[#F27BA5] text-[#F9E8EF] border-[#E7BD83] shadow-[0_0_16px_rgba(242,123,165,0.45)]'
-                    : 'bg-[#190C20]/70 text-[#F9E8EF]/85 border-[#E7BD83]/30 hover:bg-[#48172F]/75'
-                }`}
-              >
-                Verse 0{verse.id}
-              </button>
-            ))}
-          </div>
-        </motion.div>
-      )}
+      {/* SCENE 05 renders illuminated poetry directly inside the 3D open book pages */}
 
       {/* SCENE 06: THE LOVE LETTER */}
       {scene.id === 'the-love-letter' && (
