@@ -152,18 +152,6 @@ export const SceneStoryOverlay: React.FC<SceneStoryOverlayProps> = ({
               </p>
             )}
 
-            <AnimatePresence>
-              {isFinaleSurpriseRevealed && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.94, y: 6 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  className="bg-[#48172F]/60 border border-[#E7BD83]/45 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-serif italic text-[#F9E8EF]"
-                >
-                  "In a universe full of billions of stars, you will always be my favourite one. Stay radiant forever, Aditi." ❤️🧿
-                </motion.div>
-              )}
-            </AnimatePresence>
-
             <button
               onClick={onRevealFinaleSurprise}
               className="px-5 py-1.5 rounded-full bg-gradient-to-r from-[#48172F] via-[#F27BA5] to-[#E7BD83] text-white font-serif font-bold text-xs tracking-wider uppercase shadow-[0_0_24px_rgba(242,123,165,0.45)] hover:scale-105 transition-transform inline-flex items-center gap-1.5 border border-[#F9E8EF]/60"
@@ -183,6 +171,36 @@ export const SceneStoryOverlay: React.FC<SceneStoryOverlayProps> = ({
         </motion.div>
       )}
     </div>
+
+      <AnimatePresence>
+        {scene.id === 'grand-birthday-finale' && isFinaleSurpriseRevealed && (
+          <motion.div
+            key="finale-gift-wish-banner"
+            initial={{ opacity: 0, y: -14, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.95 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            className="fixed top-[14%] sm:top-[17%] inset-x-0 z-30 flex justify-center px-4 pointer-events-none"
+          >
+            <div
+              className="w-full max-w-lg sm:max-w-xl bg-[#190C20]/85 backdrop-blur-xl border border-[#E7BD83]/60 rounded-3xl px-6 py-4 sm:px-9 sm:py-5 text-center shadow-[0_20px_55px_rgba(0,0,0,0.72),0_0_32px_rgba(242,123,165,0.28)]"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(48, 16, 42, 0.86) 0%, rgba(25, 12, 32, 0.90) 100%)',
+              }}
+            >
+              <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-cinzel font-semibold tracking-[0.26em] uppercase text-[#E7BD83]">
+                <Sparkles className="w-3.5 h-3.5 text-[#F27BA5]" />
+                <span>A Birthday Wish for Aditi</span>
+                <Sparkles className="w-3.5 h-3.5 text-[#F27BA5]" />
+              </div>
+              <p className="font-serif italic text-base sm:text-xl text-[#F9E8EF] mt-2 leading-relaxed">
+                "In a universe full of billions of stars, you will always be my favourite one. Stay radiant forever, Aditi." ❤️🧿
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {isLetterModalOpen && (
