@@ -17,8 +17,108 @@ const PEDESTAL_GLB_URL = '/assets/models/optimized/sm_pedestal_opt.glb';
 const ROSE_GLB_URL = '/assets/models/rose.glb';
 
 /**
+ * Builds a high-contrast luxury Champagne-Gold & Pearl engraved "ADITI" texture
+ * designed to float suspended inside the translucent Crystal Heart core.
+ */
+function createHeartEngravedNameTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 420;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2 - 8;
+
+    // Subtle deep-plum radial contrast cushion inside the pink crystal so letters pop crisply
+    const cushion = ctx.createRadialGradient(cx, cy, 30, cx, cy, 420);
+    cushion.addColorStop(0, 'rgba(38, 11, 28, 0.48)');
+    cushion.addColorStop(0.65, 'rgba(72, 23, 47, 0.22)');
+    cushion.addColorStop(1, 'rgba(72, 23, 47, 0)');
+    ctx.fillStyle = cushion;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Wide-tracked luxury serif typography
+    const letters = ['A', 'D', 'I', 'T', 'I'];
+    const fontSize = 136;
+    const spacing = 26;
+    ctx.font = `700 ${fontSize}px Georgia, "Playfair Display", "Times New Roman", serif`;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+
+    const charWidths = letters.map((ch) => ctx.measureText(ch).width);
+    const totalW =
+      charWidths.reduce((sum, w) => sum + w, 0) + spacing * (letters.length - 1);
+    let cursorX = cx - totalW / 2;
+
+    const textGrad = ctx.createLinearGradient(0, cy - 72, 0, cy + 72);
+    textGrad.addColorStop(0, '#FFFFFF');
+    textGrad.addColorStop(0.45, '#F9E8EF');
+    textGrad.addColorStop(0.75, '#E7BD83');
+    textGrad.addColorStop(1, '#FFF3DE');
+
+    letters.forEach((ch, idx) => {
+      const charCenter = cursorX + charWidths[idx] / 2;
+
+      // Pass 1: warm champagne-gold crystal inner glow
+      ctx.save();
+      ctx.shadowColor = 'rgba(231, 189, 131, 0.95)';
+      ctx.shadowBlur = 26;
+      ctx.fillStyle = 'rgba(231, 189, 131, 0.65)';
+      ctx.fillText(ch, charCenter, cy);
+      ctx.restore();
+
+      // Pass 2: crisp plum hairline edge for legibility through refractive glass
+      ctx.save();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(34, 9, 24, 0.72)';
+      ctx.strokeText(ch, charCenter, cy);
+      ctx.restore();
+
+      // Pass 3: beveled pearl-gold foreground fill
+      ctx.save();
+      ctx.fillStyle = textGrad;
+      ctx.fillText(ch, charCenter, cy);
+      ctx.restore();
+
+      cursorX += charWidths[idx] + spacing;
+    });
+
+    // Delicate champagne-gold filigree divider & center star beneath "ADITI"
+    const lineY = cy + 92;
+    const lineGrad = ctx.createLinearGradient(cx - 210, lineY, cx + 210, lineY);
+    lineGrad.addColorStop(0, 'rgba(231, 189, 131, 0)');
+    lineGrad.addColorStop(0.35, 'rgba(231, 189, 131, 0.85)');
+    lineGrad.addColorStop(0.5, 'rgba(249, 232, 239, 1)');
+    lineGrad.addColorStop(0.65, 'rgba(231, 189, 131, 0.85)');
+    lineGrad.addColorStop(1, 'rgba(231, 189, 131, 0)');
+
+    ctx.strokeStyle = lineGrad;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - 210, lineY);
+    ctx.lineTo(cx - 24, lineY);
+    ctx.moveTo(cx + 24, lineY);
+    ctx.lineTo(cx + 210, lineY);
+    ctx.stroke();
+
+    ctx.fillStyle = '#F9E8EF';
+    ctx.font = '24px Georgia, serif';
+    ctx.fillText('✦', cx, lineY + 1);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/**
  * Luminous Rose Crystal Heart sculpted from 18_heart.glb (optimized 18_heart_opt.glb),
- * hovering delicately above the Carrara marble pedestal.
+ * enclosing a rotating crystal-engraved "ADITI" centerpiece above the marble pedestal.
  */
 const CrystalHeartMesh: React.FC<{
   boostPulse: number;
@@ -28,15 +128,17 @@ const CrystalHeartMesh: React.FC<{
   const groupRef = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
 
-  // Outer optical pink crystal mantle over a warm faceted inner crystal heart
+  const heartNameTexture = useMemo(() => createHeartEngravedNameTexture(), []);
+
+  // Outer optical pink crystal mantle over a translucent inner rose quartz chamber
   const crystalMaterial = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
         color: new THREE.Color('#F27BA5'),
         emissive: new THREE.Color('#48172F'),
-        emissiveIntensity: 0.45,
+        emissiveIntensity: 0.36,
         transparent: true,
-        opacity: 0.68,
+        opacity: 0.56,
         roughness: 0.04,
         metalness: 0.14,
         ior: 1.72,
@@ -47,7 +149,7 @@ const CrystalHeartMesh: React.FC<{
         reflectivity: 1.0,
         specularIntensity: 1.0,
         specularColor: new THREE.Color('#F9E8EF'),
-        envMapIntensity: 2.4,
+        envMapIntensity: 2.35,
         depthWrite: false,
       }),
     []
@@ -56,13 +158,13 @@ const CrystalHeartMesh: React.FC<{
   const innerCoreMaterial = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        color: new THREE.Color('#F9E8EF'),
+        color: new THREE.Color('#d94f7f'),
         emissive: new THREE.Color('#F27BA5'),
-        emissiveIntensity: 0.85,
+        emissiveIntensity: 0.42,
         transparent: true,
-        opacity: 0.42,
-        roughness: 0.12,
-        metalness: 0.25,
+        opacity: 0.24,
+        roughness: 0.14,
+        metalness: 0.2,
         flatShading: true,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
@@ -77,14 +179,17 @@ const CrystalHeartMesh: React.FC<{
       if ((child as THREE.Mesh).isMesh) {
         const mesh = child as THREE.Mesh;
         mesh.material = crystalMaterial;
+        mesh.renderOrder = 3;
         mesh.castShadow = true;
       }
     });
     const inner = scene.clone(true);
-    inner.scale.setScalar(0.72);
+    inner.scale.setScalar(0.68);
     inner.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
-        (child as THREE.Mesh).material = innerCoreMaterial;
+        const mesh = child as THREE.Mesh;
+        mesh.material = innerCoreMaterial;
+        mesh.renderOrder = 1;
       }
     });
     wrapper.add(inner);
@@ -94,6 +199,7 @@ const CrystalHeartMesh: React.FC<{
 
   useEffect(() => {
     return () => {
+      heartNameTexture.dispose();
       crystalMaterial.dispose();
       innerCoreMaterial.dispose();
       clonedHeart.traverse((child) => {
@@ -103,15 +209,15 @@ const CrystalHeartMesh: React.FC<{
       });
       useGLTF.clear(HEART_GLB_URL);
     };
-  }, [clonedHeart, crystalMaterial, innerCoreMaterial]);
+  }, [clonedHeart, crystalMaterial, innerCoreMaterial, heartNameTexture]);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
     if (!groupRef.current) return;
 
     groupRef.current.position.y = 0.28 + Math.sin(t * 1.35) * 0.065;
-    // Gentle front-facing ceremonial sway so the classic Crystal Heart silhouette stays visible
-    groupRef.current.rotation.y = Math.sin(t * 0.55) * 0.34 + (boostPulse > 0 ? Math.sin(t * 6.0) * 0.24 : 0);
+    // Continuous graceful 360° turntable rotation so both the crystal heart and inner ADITI turn together
+    groupRef.current.rotation.y += delta * (boostPulse > 0 ? 2.2 : 0.55);
 
     const pulseScale = 1.2 + (hovered ? 0.08 : 0) + boostPulse * 0.14;
     groupRef.current.scale.setScalar(
@@ -119,7 +225,7 @@ const CrystalHeartMesh: React.FC<{
     );
     innerCoreMaterial.emissiveIntensity = THREE.MathUtils.lerp(
       innerCoreMaterial.emissiveIntensity,
-      hovered || boostPulse > 0 ? 1.4 : 0.9,
+      hovered || boostPulse > 0 ? 0.95 : 0.42,
       0.1
     );
   });
@@ -144,6 +250,30 @@ const CrystalHeartMesh: React.FC<{
       }}
     >
       <primitive object={clonedHeart} />
+
+      {/* Suspended Dual-Sided Engraved "ADITI" Name rotating strictly with the Crystal Heart */}
+      <group position={[0, 0.06, 0]}>
+        <mesh position={[0, 0, 0.032]} renderOrder={2}>
+          <planeGeometry args={[0.68, 0.28]} />
+          <meshBasicMaterial
+            map={heartNameTexture}
+            transparent
+            depthWrite={false}
+            side={THREE.FrontSide}
+            toneMapped={false}
+          />
+        </mesh>
+        <mesh position={[0, 0, -0.032]} rotation={[0, Math.PI, 0]} renderOrder={2}>
+          <planeGeometry args={[0.68, 0.28]} />
+          <meshBasicMaterial
+            map={heartNameTexture}
+            transparent
+            depthWrite={false}
+            side={THREE.FrontSide}
+            toneMapped={false}
+          />
+        </mesh>
+      </group>
     </group>
   );
 };
