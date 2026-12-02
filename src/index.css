@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: linear-gradient(145deg, #ffd3df 0%, #ffc0d3 30%, #ffadc3 70%, #ff9ebb 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* Custom Rose-Pink Luxury Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #ffc2d4;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f43f75, #e0a899);
+  border-radius: 9999px;
+}
+
+/* Romantic Glassmorphism with crisp contrast over Rosy Pink */
+.glass-pink-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    0 20px 45px -10px rgba(159, 18, 60, 0.15),
+    0 1px 3px rgba(159, 18, 60, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.glass-pink-glow {
+  background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.95), rgba(255, 235, 243, 0.9));
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 
+    0 25px 50px -12px rgba(159, 18, 60, 0.22),
+    0 0 35px rgba(244, 63, 117, 0.25),
+    inset 0 1px 2px rgba(255, 255, 255, 0.9);
+}
+
+.glass-cream-letter {
+  background: radial-gradient(circle at 50% 50%, #fffefc 0%, #fff8f0 70%, #fef0db 100%);
+  border: 2px solid rgba(232, 181, 165, 0.7);
+  box-shadow: 
+    0 25px 60px -15px rgba(109, 59, 92, 0.2),
+    0 0 0 1px rgba(255, 255, 255, 0.9) inset;
+}
+
+/* Rose Text Gradients */
+.rose-gradient-title {
+  background: linear-gradient(135deg, #9f123c 0%, #be1245 40%, #e11d59 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.rose-gold-gradient-title {
+  background: linear-gradient(135deg, #ab5c49 0%, #be1245 50%, #c57864 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Wax Seal styling in Rose Pink */
+.wax-seal-pink {
+  background: radial-gradient(circle at 35% 35%, #fb608d, #e11d59 65%, #841336);
+  box-shadow: 
+    0 8px 25px rgba(190, 18, 69, 0.45),
+    0 2px 4px rgba(255, 255, 255, 0.6) inset,
+    0 -3px 6px rgba(76, 5, 26, 0.5) inset;
+}
+
+/* Touch action optimization */
+button {
+  -webkit-tap-highlight-color: transparent;
+}

@@ -1,0 +1,19 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Environment & agent workspace metadata
+.env
+.env.*
+.claude/
+
+# Editor & OS files
+.DS_Store
+Thumbs.db
+*.log
+
+# Raw unoptimized >100MB Sculpt/Scan GLB (exceeds GitHub 100 MB file limit;
+# app loads optimized/historic_frame_opt.glb at runtime)
+public/assets/models/historic_mansion_decorative_frame_wood_old_01_wddqejq_raw.glb
