@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX, Play, Pause, Music, Sparkles } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Volume2, VolumeX, Play, Pause, Music } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { romanticSynth } from '../../utils/soundEffects';
 
 interface MusicPlayerProps {
   hasStarted: boolean;
@@ -9,68 +8,60 @@ interface MusicPlayerProps {
   positionClassName?: string;
 }
 
+const TRACK_SRC = '/audio/dilruba.mp3';
+const TRACK_TITLE = 'Dilruba';
+
 export const MusicPlayer: React.FC<MusicPlayerProps> = ({
   hasStarted,
   onUserInitiatedPlay,
   positionClassName = 'bottom-4 left-4',
 }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const hasAutoStartedRef = useRef(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [volume, setVolume] = useState(0.7);
+  const [volume, setVolume] = useState(0.75);
   const [isMuted, setIsMuted] = useState(false);
-  const [isUsingFallbackSynth, setIsUsingFallbackSynth] = useState(false);
   const [showVolumePopup, setShowVolumePopup] = useState(false);
 
+  const attemptPlay = useCallback(() => {
+    onUserInitiatedPlay?.();
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.volume = isMuted ? 0 : volume;
+    const playPromise = audio.play();
+
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          setIsPlaying(true);
+        })
+        .catch(() => {
+          setIsPlaying(false);
+        });
+    }
+  }, [isMuted, volume, onUserInitiatedPlay]);
+
   useEffect(() => {
-    if (hasStarted && !isPlaying) {
+    if (hasStarted && !hasAutoStartedRef.current) {
+      hasAutoStartedRef.current = true;
       attemptPlay();
     }
-  }, [hasStarted]);
+  }, [hasStarted, attemptPlay]);
 
   useEffect(() => {
     const currentVol = isMuted ? 0 : volume;
     if (audioRef.current) {
       audioRef.current.volume = currentVol;
     }
-    romanticSynth.setVolume(currentVol);
   }, [volume, isMuted]);
 
-  const attemptPlay = () => {
-    onUserInitiatedPlay?.();
-    const audio = audioRef.current;
-
-    if (audio && !isUsingFallbackSynth) {
-      audio.volume = isMuted ? 0 : volume;
-      const playPromise = audio.play();
-
-      if (playPromise !== undefined) {
-        playPromise
-          .then(() => {
-            setIsPlaying(true);
-            setIsUsingFallbackSynth(false);
-          })
-          .catch(() => {
-            fallbackToSynth();
-          });
-      }
-    } else {
-      fallbackToSynth();
-    }
-  };
-
-  const fallbackToSynth = () => {
-    setIsUsingFallbackSynth(true);
-    romanticSynth.setVolume(isMuted ? 0 : volume);
-    romanticSynth.start();
-    setIsPlaying(true);
-  };
-
   const togglePlay = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
     if (isPlaying) {
-      if (audioRef.current && !isUsingFallbackSynth) {
-        audioRef.current.pause();
-      }
-      romanticSynth.stop();
+      audio.pause();
       setIsPlaying(false);
     } else {
       attemptPlay();
@@ -78,17 +69,18 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
   };
 
   const toggleMute = () => {
-    setIsMuted(!isMuted);
+    setIsMuted((prev) => !prev);
   };
 
   return (
     <>
       <audio
         ref={audioRef}
-        src="/audio/birthday-song.mp3"
+        src={TRACK_SRC}
         loop
         preload="auto"
-        onError={fallbackToSynth}
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
       />
 
       {/* Floating Music Widget */}
@@ -104,7 +96,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
             <button
               onClick={togglePlay}
               className="relative w-8 h-8 rounded-full flex items-center justify-center bg-gradient-to-tr from-[#48172F] to-[#F27BA5] text-[#F9E8EF] border border-[#E7BD83]/45 shadow-[0_0_14px_rgba(242,123,165,0.4)] hover:scale-105 transition-transform"
-              aria-label={isPlaying ? 'Pause music' : 'Play music'}
+              aria-label={isPlaying ? 'Pause Dilruba' : 'Play Dilruba'}
             >
               {isPlaying ? (
                 <Pause className="w-3.5 h-3.5 fill-current" />
@@ -118,7 +110,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
               <div className="flex items-center gap-1.5">
                 <Music className="w-3 h-3 text-[#E7BD83]" />
                 <span className="text-[11px] font-serif font-semibold text-[#F9E8EF]">
-                  {isUsingFallbackSynth ? 'Romantic Ambient' : 'Birthday Melody'}
+                  {TRACK_TITLE}
                 </span>
                 {isPlaying && (
                   <span className="flex items-end gap-0.5 h-2.5 ml-1">
@@ -129,7 +121,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
                 )}
               </div>
               <p className="text-[9.5px] text-[#E7BD83]/85 font-sans">
-                {isPlaying ? 'Playing for Aditi' : 'Tap to play music'}
+                {isPlaying ? 'Playing for Aditi' : 'Tap to play Dilruba'}
               </p>
             </div>
 
@@ -188,16 +180,6 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({
               </AnimatePresence>
             </div>
           </div>
-
-          {isUsingFallbackSynth && (
-            <div
-              className="hidden sm:flex items-center gap-1 ml-2 text-[10px] text-[#E7BD83]/90 bg-[#190C20]/65 backdrop-blur-md px-2.5 py-1 rounded-full border border-[#E7BD83]/25"
-              title="Add birthday-song.mp3 to public/audio/"
-            >
-              <Sparkles className="w-2.5 h-2.5 text-[#F27BA5]" />
-              <span>Chime Mode</span>
-            </div>
-          )}
         </motion.div>
       </div>
     </>
