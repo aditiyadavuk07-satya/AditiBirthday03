@@ -67,6 +67,137 @@ function createIrisTexture(): THREE.CanvasTexture {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Renders the Shayari lines directly centered inside the 3D Eye iris orb with a
+ * translucent plum radial cushion so both the lettering and iris behind remain clearly visible.
+ */
+function createEyeInnerShayariTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 1024;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    ctx.clearRect(0, 0, 1024, 1024);
+    const cx = 512;
+    const cy = 512;
+
+    // Semi-transparent radial plum depth behind center text while keeping outer golden iris radiant
+    const maskGrad = ctx.createRadialGradient(cx, cy, 40, cx, cy, 485);
+    maskGrad.addColorStop(0, 'rgba(20, 7, 22, 0.72)');
+    maskGrad.addColorStop(0.58, 'rgba(24, 9, 26, 0.56)');
+    maskGrad.addColorStop(0.86, 'rgba(25, 12, 32, 0.22)');
+    maskGrad.addColorStop(1, 'rgba(25, 12, 32, 0)');
+    ctx.fillStyle = maskGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 495, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const drawCrispLine = (
+      text: string,
+      y: number,
+      font: string,
+      fill: string | CanvasGradient,
+      glowColor: string,
+      strokeWidth = 6
+    ) => {
+      ctx.font = font;
+      ctx.save();
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = strokeWidth;
+      ctx.strokeStyle = 'rgba(18, 6, 20, 0.9)';
+      ctx.strokeText(text, cx, y);
+      ctx.restore();
+
+      ctx.save();
+      ctx.fillStyle = fill;
+      ctx.fillText(text, cx, y);
+      ctx.restore();
+    };
+
+    // Delicate top sparkle
+    drawCrispLine('✦', 268, '34px Georgia, serif', '#E7BD83', 'rgba(231, 189, 131, 0.85)', 3);
+
+    // Line 1 & 2 (Pearl White italic)
+    drawCrispLine(
+      '"Aditi, tumhari aankhon se',
+      350,
+      'italic 600 44px Georgia, "Playfair Display", serif',
+      '#FFFFFF',
+      'rgba(249, 232, 239, 0.55)'
+    );
+    drawCrispLine(
+      'thoda darr lagta hai mujhe...',
+      406,
+      'italic 600 44px Georgia, "Playfair Display", serif',
+      '#FFFFFF',
+      'rgba(249, 232, 239, 0.55)'
+    );
+
+    // Line 3 & 4 (Champagne Gold emphasis)
+    const goldGrad = ctx.createLinearGradient(cx - 260, 455, cx + 260, 560);
+    goldGrad.addColorStop(0, '#FFE7B8');
+    goldGrad.addColorStop(0.5, '#FFF5DC');
+    goldGrad.addColorStop(1, '#E7BD83');
+
+    drawCrispLine(
+      'Ek nazar jo dekh loon, toh',
+      482,
+      'italic 700 46px Georgia, "Playfair Display", serif',
+      goldGrad,
+      'rgba(231, 189, 131, 0.7)'
+    );
+    drawCrispLine(
+      'khud par kabu nahi rehta."',
+      540,
+      'italic 700 46px Georgia, "Playfair Display", serif',
+      goldGrad,
+      'rgba(231, 189, 131, 0.7)'
+    );
+
+    // Thin gold hairline separator
+    const divGrad = ctx.createLinearGradient(cx - 210, 598, cx + 210, 598);
+    divGrad.addColorStop(0, 'rgba(231, 189, 131, 0)');
+    divGrad.addColorStop(0.5, 'rgba(231, 189, 131, 0.85)');
+    divGrad.addColorStop(1, 'rgba(231, 189, 131, 0)');
+    ctx.strokeStyle = divGrad;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 210, 598);
+    ctx.lineTo(cx + 210, 598);
+    ctx.stroke();
+
+    // Subtitle English emotion line
+    drawCrispLine(
+      'One glance from you is enough to quiet',
+      650,
+      '500 30px Georgia, serif',
+      '#F9E8EF',
+      'rgba(249, 232, 239, 0.4)',
+      4
+    );
+    drawCrispLine(
+      'the entire world around me.',
+      692,
+      '500 30px Georgia, serif',
+      '#F9E8EF',
+      'rgba(249, 232, 239, 0.4)',
+      4
+    );
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
   tex.needsUpdate = true;
   return tex;
 }
@@ -78,15 +209,22 @@ const CrystalEyeSculpture: React.FC = () => {
   const [hovered, setHovered] = useState(false);
 
   const irisTex = useMemo(() => createIrisTexture(), []);
+  const shayariTex = useMemo(() => createEyeInnerShayariTexture(), []);
 
-  useEffect(() => () => irisTex.dispose(), [irisTex]);
+  useEffect(
+    () => () => {
+      irisTex.dispose();
+      shayariTex.dispose();
+    },
+    [irisTex, shayariTex]
+  );
 
   useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
     if (sculptureRef.current) {
-      sculptureRef.current.rotation.y = Math.sin(t * 0.4) * 0.16;
-      sculptureRef.current.rotation.x = Math.cos(t * 0.35) * 0.08;
-      const targetScale = hovered ? 1.06 : 1.0 + Math.max(0, pulseRef.current) * 0.1;
+      sculptureRef.current.rotation.y = Math.sin(t * 0.4) * 0.14;
+      sculptureRef.current.rotation.x = Math.cos(t * 0.35) * 0.06;
+      const targetScale = hovered ? 1.05 : 1.0 + Math.max(0, pulseRef.current) * 0.1;
       sculptureRef.current.scale.setScalar(
         THREE.MathUtils.lerp(sculptureRef.current.scale.x, targetScale, 0.1)
       );
@@ -102,7 +240,7 @@ const CrystalEyeSculpture: React.FC = () => {
   return (
     <group
       ref={sculptureRef}
-      position={[0, 0.15, 0]}
+      position={[0, 0.08, 0]}
       onClick={(e) => {
         e.stopPropagation();
         pulseRef.current = 1;
@@ -118,14 +256,14 @@ const CrystalEyeSculpture: React.FC = () => {
       }}
     >
       {/* Faceted Optical Crystal Dome Enclosing the Iris */}
-      <mesh>
+      <mesh renderOrder={3}>
         <sphereGeometry args={[1.38, 48, 48]} />
         <meshPhysicalMaterial
           color="#F9E8EF"
           emissive="#48172F"
-          emissiveIntensity={0.22}
+          emissiveIntensity={0.14}
           transparent
-          opacity={0.34}
+          opacity={0.26}
           roughness={0.03}
           metalness={0.1}
           ior={1.76}
@@ -134,25 +272,37 @@ const CrystalEyeSculpture: React.FC = () => {
           iridescence={0.85}
           iridescenceIOR={1.5}
           specularColor="#ffffff"
-          envMapIntensity={2.6}
+          envMapIntensity={2.5}
           depthWrite={false}
         />
       </mesh>
 
       {/* Luminous Macro Iris Disc */}
-      <mesh position={[0, 0, 0.18]}>
+      <mesh position={[0, 0, 0.18]} renderOrder={1}>
         <circleGeometry args={[1.05, 64]} />
         <meshStandardMaterial
           map={irisTex}
           emissive="#E7BD83"
-          emissiveIntensity={hovered ? 0.28 : 0.14}
+          emissiveIntensity={hovered ? 0.3 : 0.16}
           roughness={0.22}
           metalness={0.18}
         />
       </mesh>
 
+      {/* Centered Shayari & Quote Suspended Inside the Eye (transparent over iris) */}
+      <mesh position={[0, 0, 0.22]} renderOrder={2}>
+        <circleGeometry args={[1.03, 64]} />
+        <meshBasicMaterial
+          map={shayariTex}
+          transparent
+          opacity={0.96}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+
       {/* Champagne Gold Nazar Frame Ring */}
-      <mesh position={[0, 0, 0.2]}>
+      <mesh position={[0, 0, 0.23]} renderOrder={4}>
         <torusGeometry args={[1.06, 0.028, 18, 72]} />
         <meshStandardMaterial color="#E7BD83" metalness={0.95} roughness={0.12} envMapIntensity={1.8} />
       </mesh>

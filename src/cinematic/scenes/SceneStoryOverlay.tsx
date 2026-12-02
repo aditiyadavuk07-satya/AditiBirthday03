@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, Eye, EyeOff, Heart, Mail, PartyPopper, Sparkles, X } from 'lucide-react';
+import { BookOpen, Heart, Mail, PartyPopper, Sparkles, X } from 'lucide-react';
 import { CinematicSceneConfig, SceneStagePhase } from '../types';
 import { POETRY_VERSES } from '../../data/poetry';
 import { calculateTimeUntilBirthday, formatTimeDigit } from '../../utils/countdown';
@@ -27,12 +27,10 @@ export const SceneStoryOverlay: React.FC<SceneStoryOverlayProps> = ({
   isFinaleSurpriseRevealed,
   onRevealFinaleSurprise,
 }) => {
-  const [showEyesCard, setShowEyesCard] = useState(true);
   const [activePoetryIdx, setActivePoetryIdx] = useState(0);
   const [countdown, setCountdown] = useState(() => calculateTimeUntilBirthday());
 
   useEffect(() => {
-    setShowEyesCard(true);
     setActivePoetryIdx(0);
   }, [scene.id]);
 
@@ -99,47 +97,7 @@ export const SceneStoryOverlay: React.FC<SceneStoryOverlayProps> = ({
         </motion.div>
       )}
 
-      {/* SCENE 03: THE BEAUTY OF HER EYES */}
-      {scene.id === 'beauty-of-her-eyes' && (
-        <motion.div
-          key="overlay-03"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="pointer-events-auto max-w-md w-full flex flex-col items-center gap-2"
-        >
-          <AnimatePresence>
-            {showEyesCard && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 10 }}
-                className="w-full bg-[#190C20]/75 backdrop-blur-xl rounded-2xl p-4 border border-[#E7BD83]/35 text-center shadow-2xl text-[#F9E8EF]"
-              >
-                <p className="font-serif italic text-sm sm:text-base text-[#F9E8EF] leading-relaxed">
-                  "Aditi, tumhari aankhon se thoda darr lagta hai mujhe... <br />
-                  <span className="text-[#E7BD83] font-semibold">
-                    Ek nazar jo dekh loon, toh khud par kabu nahi rehta.
-                  </span>
-                  "
-                </p>
-                <p className="text-[11px] font-sans text-[#F9E8EF]/75 mt-1.5">{scene.quote}</p>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <button
-            onClick={() => {
-              setShowEyesCard((prev) => !prev);
-              playSparkleSound();
-            }}
-            className="px-3.5 py-1 rounded-full bg-[#190C20]/70 hover:bg-[#48172F]/85 text-[#F9E8EF] border border-[#E7BD83]/35 backdrop-blur-md text-[11px] font-serif flex items-center gap-1.5 shadow transition-colors"
-          >
-            {showEyesCard ? <EyeOff className="w-3 h-3 text-[#E7BD83]" /> : <Eye className="w-3 h-3 text-[#E7BD83]" />}
-            <span>{showEyesCard ? 'Hide Words' : 'Read Shayari'}</span>
-          </button>
-        </motion.div>
-      )}
+      {/* SCENE 03 renders the Shayari centered directly inside the 3D Eye iris orb */}
 
       {/* SCENE 05: POETRY & EMOTIONS */}
       {scene.id === 'poetry-and-emotions' && (
