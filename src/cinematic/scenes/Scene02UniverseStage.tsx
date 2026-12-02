@@ -823,14 +823,15 @@ export const Scene02UniverseStage: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-10 select-none bg-[#190C20]">
-      <div className="w-full h-full pointer-events-auto">
-        <Canvas
-          shadows
-          camera={{ position: [0, 0.85, isCompact ? 11.4 : 8.8], fov: isCompact ? 50 : 42 }}
-          dpr={[1, 1.5]}
-          gl={{ antialias: true, powerPreference: 'high-performance' }}
-        >
+    <>
+      <div className="fixed inset-0 z-10 select-none bg-[#190C20]">
+        <div className="w-full h-full pointer-events-auto">
+          <Canvas
+            shadows
+            camera={{ position: [0, 0.85, isCompact ? 11.4 : 8.8], fov: isCompact ? 50 : 42 }}
+            dpr={[1, 1.5]}
+            gl={{ antialias: true, powerPreference: 'high-performance' }}
+          >
           <color attach="background" args={['#190C20']} />
           <fogExp2 attach="fog" args={['#190C20', 0.024]} />
 
@@ -877,29 +878,38 @@ export const Scene02UniverseStage: React.FC = () => {
             rotateSpeed={0.4}
           />
         </Canvas>
+        </div>
       </div>
 
-      {/* Subtle Poetic Celestial Whisper Toast on Planet Click */}
+      {/* Prominent Upper-Center Poetic Celestial Card on Planet Click */}
       <AnimatePresence>
         {selectedPlanet && (
           <motion.div
             key={selectedPlanet.id}
-            initial={{ opacity: 0, y: 12, scale: 0.96 }}
+            initial={{ opacity: 0, y: -16, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            className="fixed bottom-20 sm:bottom-24 inset-x-0 z-30 flex justify-center px-4 pointer-events-none"
+            exit={{ opacity: 0, y: -12, scale: 0.95 }}
+            transition={{ duration: 0.35, ease: 'easeOut' }}
+            className="fixed top-[76px] sm:top-[84px] inset-x-0 z-40 flex justify-center px-4 pointer-events-none"
           >
-            <div className="pointer-events-auto max-w-md bg-[#190C20]/80 backdrop-blur-xl border border-[#E7BD83]/35 rounded-2xl px-5 py-3.5 text-center shadow-[0_15px_40px_rgba(0,0,0,0.6)]">
-              <div className="inline-flex items-center gap-1.5 text-[10px] font-cinzel tracking-[0.25em] uppercase text-[#E7BD83]">
-                <SparkleIcon className="w-3 h-3 text-[#F27BA5]" />
+            <div
+              className="pointer-events-auto w-full max-w-lg sm:max-w-xl bg-[#190C20]/90 backdrop-blur-2xl border border-[#E7BD83]/60 rounded-3xl px-7 py-4 sm:px-9 sm:py-5 text-center shadow-[0_20px_60px_rgba(0,0,0,0.75),0_0_32px_rgba(242,123,165,0.22)]"
+              style={{
+                background:
+                  'linear-gradient(180deg, rgba(42, 15, 40, 0.92) 0%, rgba(25, 12, 32, 0.96) 100%)',
+              }}
+            >
+              <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-cinzel font-semibold tracking-[0.28em] uppercase text-[#E7BD83]">
+                <SparkleIcon className="w-4 h-4 text-[#F27BA5]" />
                 <span>{selectedPlanet.name}</span>
+                <SparkleIcon className="w-4 h-4 text-[#F27BA5]" />
               </div>
-              <p className="font-serif italic text-xs sm:text-sm text-[#F9E8EF] mt-1 leading-relaxed">
+              <p className="font-serif italic text-base sm:text-xl text-[#F9E8EF] mt-2.5 leading-relaxed">
                 "{selectedPlanet.whisper}"
               </p>
               <button
                 onClick={() => setSelectedPlanet(null)}
-                className="mt-1.5 text-[10px] font-serif text-[#F27BA5]/85 hover:text-[#F9E8EF] transition-colors"
+                className="mt-3.5 px-4 py-1 rounded-full bg-[#48172F]/60 hover:bg-[#F27BA5]/30 border border-[#E7BD83]/35 text-[11px] sm:text-xs font-serif tracking-wide text-[#F9E8EF]/90 hover:text-white transition-all"
               >
                 Dismiss
               </button>
@@ -907,6 +917,6 @@ export const Scene02UniverseStage: React.FC = () => {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </>
   );
 };
